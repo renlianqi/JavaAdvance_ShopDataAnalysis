@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: shop-data-analysis
+  datasource:
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/shop_analysis?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  h2:
+    console:
+      enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: info
+    org.hibernate.SQL: warn
+    org.springframework: info
+
+app:
+  csv-path: ${SHOPPING_CSV_PATH:D:\dasanxia\Java高级编程\shopping_behavior_updated.csv}
+  sample-csv-path: classpath:sample-shopping-behavior.csv
+  ai:
+    api-key: ${OPENAI_API_KEY:}
+    model: ${OPENAI_MODEL:gpt-4o-mini}

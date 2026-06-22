@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>智能报告 - ShopInsight</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{layout :: nav}"></div>
+<main class="container">
+    <h1>智能分析报告</h1>
+    <form method="post" action="/report" class="report-form">
+        <label>报告需求
+            <textarea name="requirement" rows="4" th:text="${requirement}" placeholder="例如：分析折扣对评分和客单价的影响，并给出促销建议"></textarea>
+        </label>
+        <button type="submit">按需求生成报告</button>
+    </form>
+    <div class="quick-prompts">
+        <span>示例需求：</span>
+        <form method="post" action="/report"><input type="hidden" name="requirement" value="分析折扣对客单价和评分的影响，并给出促销建议"><button type="submit" class="chip">折扣效果</button></form>
+        <form method="post" action="/report"><input type="hidden" name="requirement" value="分析会员和非会员用户的消费价值，给出会员运营建议"><button type="submit" class="chip">会员运营</button></form>
+        <form method="post" action="/report"><input type="hidden" name="requirement" value="分析热销商品和品类表现，给出补货和推荐策略"><button type="submit" class="chip">热销商品</button></form>
+        <form method="post" action="/report"><input type="hidden" name="requirement" value="按季节分析销售表现，给出季节营销建议"><button type="submit" class="chip">季节营销</button></form>
+    </div>
+    <pre class="report" th:text="${report}"></pre>
+</main>
+</body>
+</html>

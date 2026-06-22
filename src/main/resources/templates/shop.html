@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>商城 - ShopInsight</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{layout :: nav}"></div>
+<main class="container">
+    <section class="hero">
+        <h1>电商购物平台</h1>
+        <p>基于真实购物行为数据生成商品、订单与分析洞察。</p>
+    </section>
+
+    <p class="alert success" th:if="${message}" th:text="${message}"></p>
+    <p class="alert error" th:if="${error}" th:text="${error}"></p>
+
+    <section class="shop-layout">
+        <div>
+            <h2>精选商品</h2>
+            <section class="grid">
+                <article class="product-card" th:each="product : ${products}">
+                    <div class="thumb" th:text="${#strings.substring(product.name,0,1)}">B</div>
+                    <h3 th:text="${product.name}">Blouse</h3>
+                    <p th:text="${product.category + ' · ' + product.color + ' · ' + product.size}">Clothing</p>
+                    <strong th:text="${'$' + #numbers.formatDecimal(product.price, 1, 2)}">$53.00</strong>
+                    <form method="post" action="/cart/add" class="inline-form">
+                        <input type="hidden" name="productId" th:value="${product.id}">
+                        <input class="qty-input" name="quantity" type="number" min="1" value="1">
+                        <button type="submit">加入购物车</button>
+                    </form>
+                </article>
+            </section>
+        </div>
+
+        <aside class="cart-panel">
+            <h2>购物车</h2>
+            <p class="hint" th:if="${cartItems.isEmpty()}">购物车为空，可从左侧商品加入。</p>
+            <div class="cart-item" th:each="item : ${cartItems}">
+                <div>
+                    <strong th:text="${item.product.name}">Product</strong>
+                    <p th:text="${item.quantity + ' 件 · $' + #numbers.formatDecimal(item.subtotal, 1, 2)}">1 件</p>
+                </div>
+                <form method="post" action="/cart/remove">
+                    <input type="hidden" name="productId" th:value="${item.product.id}">
+                    <button class="link-button" type="submit">移除</button>
+                </form>
+            </div>
+            <div class="cart-total" th:if="${!cartItems.isEmpty()}">
+                <span th:text="'共 ' + ${cartCount} + ' 件'">共 0 件</span>
+                <strong th:text="'$' + ${#numbers.formatDecimal(cartTotal, 1, 2)}">$0.00</strong>
+            </div>
+            <form method="post" action="/cart/checkout" th:if="${!cartItems.isEmpty()}">
+                <button type="submit">结算生成订单</button>
+            </form>
+        </aside>
+    </section>
+</main>
+</body>
+</html>

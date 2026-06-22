@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Text2SQL - ShopInsight</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{layout :: nav}"></div>
+<main class="container">
+    <h1>自然语言数据查询</h1>
+    <form method="post" action="/query" class="query-form">
+        <input name="question" th:value="${question}" placeholder="例如：按支付方式统计订单数">
+        <button type="submit">生成并执行 SQL</button>
+    </form>
+    <p class="hint">可尝试：按品类统计销售额、哪个季节订单最多、折扣对客单价和评分有什么影响、查询热销商品、按年龄分析客单价、按地区统计销售额。</p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <section th:if="${result}">
+        <h2>生成 SQL</h2>
+        <pre th:text="${result.sql}"></pre>
+        <h2>查询结果</h2>
+        <div class="table-wrap">
+            <table th:if="${!result.rows.isEmpty()}">
+                <thead>
+                <tr>
+                    <th th:each="col : ${result.rows[0].keySet()}" th:text="${col}"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${result.rows}">
+                    <td th:each="val : ${row.values()}" th:text="${val}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="hint" th:if="${result.rows.isEmpty()}">本次查询没有返回数据。</p>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>商品管理 - ShopInsight</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{layout :: nav}"></div>
+<main class="container two-col">
+    <section>
+        <div class="section-head">
+            <div>
+                <h1>商品管理</h1>
+                <p class="hint" th:text="'共 ' + ${totalItems} + ' 个商品，当前第 ' + (${currentPage} + 1) + ' 页'">共 0 个商品</p>
+            </div>
+            <form method="get" action="/admin/products" class="page-size-form">
+                <label>每页
+                    <select name="size" onchange="this.form.submit()">
+                        <option value="10" th:selected="${pageSize == 10}">10</option>
+                        <option value="20" th:selected="${pageSize == 20}">20</option>
+                        <option value="50" th:selected="${pageSize == 50}">50</option>
+                        <option value="100" th:selected="${pageSize == 100}">100</option>
+                    </select>
+                </label>
+            </form>
+        </div>
+
+        <p class="alert success" th:if="${message}" th:text="${message}"></p>
+        <p class="alert error" th:if="${error}" th:text="${error}"></p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>ID</th><th>名称</th><th>品类</th><th>颜色</th><th>尺码</th><th>价格</th><th>操作</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${products}">
+                    <td th:text="${p.id}"></td>
+                    <td th:text="${p.name}"></td>
+                    <td th:text="${p.category}"></td>
+                    <td th:text="${p.color}"></td>
+                    <td th:text="${p.size}"></td>
+                    <td th:text="${#numbers.formatDecimal(p.price, 1, 2)}"></td>
+                    <td>
+                        <form method="post" action="/admin/products/delete">
+                            <input type="hidden" name="id" th:value="${p.id}">
+                            <input type="hidden" name="page" th:value="${currentPage}">
+                            <input type="hidden" name="size" th:value="${pageSize}">
+                            <button class="link-button" type="submit">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="pagination" th:if="${totalPages > 1}">
+            <a th:classappend="${currentPage == 0} ? 'disabled'"
+               th:href="@{/admin/products(page=${currentPage - 1}, size=${pageSize})}">上一页</a>
+            <a th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+               th:if="${i == 0 || i == totalPages - 1 || (i >= currentPage - 2 && i <= currentPage + 2)}"
+               th:classappend="${i == currentPage} ? 'active'"
+               th:href="@{/admin/products(page=${i}, size=${pageSize})}"
+               th:text="${i + 1}">1</a>
+            <a th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'"
+               th:href="@{/admin/products(page=${currentPage + 1}, size=${pageSize})}">下一页</a>
+        </nav>
+    </section>
+    <aside>
+        <h2>新增商品</h2>
+        <form method="post" action="/admin/products" class="form">
+            <label>名称<input name="name" required></label>
+            <label>品类<input name="category" required></label>
+            <label>颜色<input name="color" required></label>
+            <label>尺码<input name="size" required></label>
+            <label>价格<input name="price" type="number" step="0.01" required></label>
+            <button type="submit">保存</button>
+        </form>
+    </aside>
+</main>
+</body>
+</html>
